@@ -5,21 +5,24 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmapOrNull
 import androidx.palette.graphics.Palette
 import coil3.asDrawable
+import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -33,8 +36,8 @@ import tachiyomi.domain.manga.model.Manga
 @Composable
 fun rememberLibraryAmbientColors(
     activeManga: Manga?,
-    fallbackPrimary: Color = Color(0xFF4F46E5),
-    fallbackSecondary: Color = Color(0xFF0EA5E9),
+    fallbackPrimary: Color = Color(0xFFB45309),
+    fallbackSecondary: Color = Color(0xFF78350F),
 ): Pair<Color, Color> {
     val context = LocalContext.current
     val cache = remember { mutableStateMapOf<Long, Pair<Color, Color>>() }
@@ -63,9 +66,9 @@ fun rememberLibraryAmbientColors(
                     ?: palette.dominantSwatch?.rgb
                     ?: fallbackPrimary.toArgb()
 
-                val secondaryInt = palette.lightVibrantSwatch?.rgb
-                    ?: palette.darkVibrantSwatch?.rgb
+                val secondaryInt = palette.darkMutedSwatch?.rgb
                     ?: palette.mutedSwatch?.rgb
+                    ?: palette.darkVibrantSwatch?.rgb
                     ?: fallbackSecondary.toArgb()
 
                 Color(primaryInt) to Color(secondaryInt)
@@ -80,12 +83,12 @@ fun rememberLibraryAmbientColors(
     val targetPair = activeManga?.let { cache[it.id] } ?: (fallbackPrimary to fallbackSecondary)
     val animatedPrimary by animateColorAsState(
         targetValue = targetPair.first,
-        animationSpec = tween(durationMillis = 650),
+        animationSpec = tween(durationMillis = 700),
         label = "ambientPrimary",
     )
     val animatedSecondary by animateColorAsState(
         targetValue = targetPair.second,
-        animationSpec = tween(durationMillis = 650),
+        animationSpec = tween(durationMillis = 700),
         label = "ambientSecondary",
     )
 
@@ -94,52 +97,36 @@ fun rememberLibraryAmbientColors(
 
 @Composable
 fun LibraryAmbientBackdrop(
-    primaryColor: Color,
-    secondaryColor: Color,
+    manga: Manga?,
     modifier: Modifier = Modifier,
-    baseColor: Color = Color(0xFF070709),
+    blurRadius: Int = 28,
+    overlayColor: Color = MaterialTheme.colorScheme.surface,
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(baseColor)
-            .drawBehind {
-                val w = size.width
-                val h = size.height
+    if (manga == null) return
 
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            primaryColor.copy(alpha = 0.24f),
-                            primaryColor.copy(alpha = 0.08f),
-                            Color.Transparent,
-                        ),
-                        center = Offset(x = w * 0.18f, y = h * 0.16f),
-                        radius = maxOf(w, h) * 0.65f,
-                    ),
-                )
+    val accentTint = MaterialTheme.colorScheme.primaryContainer
+    Box(modifier = modifier.fillMaxSize()) {
+        AsyncImage(
+            model = manga,
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxSize()
+                .blur(blurRadius.dp),
+            contentScale = ContentScale.Crop,
+        )
 
-                drawRect(
-                    brush = Brush.radialGradient(
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
                         colors = listOf(
-                            secondaryColor.copy(alpha = 0.20f),
-                            secondaryColor.copy(alpha = 0.06f),
-                            Color.Transparent,
-                        ),
-                        center = Offset(x = w * 0.85f, y = h * 0.48f),
-                        radius = maxOf(w, h) * 0.70f,
-                    ),
-                )
-
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            baseColor.copy(alpha = 0.55f),
-                            Color.Transparent,
-                            baseColor.copy(alpha = 0.75f),
+                            overlayColor.copy(alpha = 0.76f),
+                            accentTint.copy(alpha = 0.28f),
+                            overlayColor.copy(alpha = 0.92f),
                         ),
                     ),
-                )
-            },
-    )
+                ),
+        )
+    }
 }

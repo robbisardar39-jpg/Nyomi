@@ -232,8 +232,7 @@ data object LibraryTab : Tab {
             snackbarHost = { SnackbarHost(hostState = snackbarHostState, modifier = Modifier.padding(bottom = 74.dp)) },
         ) { contentPadding ->            Box(modifier = Modifier.fillMaxSize()) {
                 eu.kanade.presentation.library.components.LibraryAmbientBackdrop(
-                    primaryColor = ambientPrimary,
-                    secondaryColor = ambientSecondary,
+                    manga = activeManga,
                 )
             when {
                 state.isLoading -> {
