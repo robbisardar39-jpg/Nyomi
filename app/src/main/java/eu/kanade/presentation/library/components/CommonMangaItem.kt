@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -228,12 +230,21 @@ fun MangaComfortableGridItem(
     val bgColor = coverData.dominantCoverColors?.first?.let { Color(it) }.takeIf { libraryColored }
     val onBgColor = coverData.dominantCoverColors?.second.takeIf { libraryColored }
     // KMK <--
+    val cardShape = RoundedCornerShape(14.dp)
+    val cardContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.68f)
+    val cardBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
     GridItemSelectable(
         isSelected = isSelected,
         onClick = onClick,
         onLongClick = onLongClick,
     ) {
-        Column {
+        Column(
+            modifier = Modifier
+                .clip(cardShape)
+                .background(cardContainerColor)
+                .border(1.dp, cardBorderColor, cardShape)
+                .padding(4.dp),
+        ) {
             MangaGridCover(
                 cover = {
                     // KMK -->
@@ -316,7 +327,7 @@ fun MangaComfortableGridItem(
                 },
             )
             GridItemTitle(
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
                 title = title,
                 style = MaterialTheme.typography.titleSmall,
                 minLines = 2,
