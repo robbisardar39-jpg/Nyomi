@@ -155,6 +155,22 @@ data object LibraryTab : Tab {
         val libraryHazeState = rememberHazeState()
         val isSearchPillExpanded = true
 
+        val activeCategory = state.activeCategory
+        val categoryItems = remember(state.libraryData, activeCategory) {
+            activeCategory?.let { state.getItemsForCategory(it) }.orEmpty()
+        }
+        val activeManga = remember(state.selection, categoryItems) {
+            when {
+                state.selection.isNotEmpty() ->
+                    categoryItems.firstOrNull { it.libraryManga.manga.id in state.selection }?.libraryManga?.manga
+                else ->
+                    categoryItems.firstOrNull()?.libraryManga?.manga
+            }
+        }
+        val (ambientPrimary, ambientSecondary) = eu.kanade.presentation.library.components.rememberLibraryAmbientColors(
+            activeManga = activeManga,
+        )
+
         Scaffold(
             topBar = { scrollBehavior ->
                 if (state.selection.isNotEmpty()) {
@@ -215,6 +231,10 @@ data object LibraryTab : Tab {
             },
             snackbarHost = { SnackbarHost(hostState = snackbarHostState, modifier = Modifier.padding(bottom = 74.dp)) },
         ) { contentPadding ->            Box(modifier = Modifier.fillMaxSize()) {
+                eu.kanade.presentation.library.components.LibraryAmbientBackdrop(
+                    primaryColor = ambientPrimary,
+                    secondaryColor = ambientSecondary,
+                )
             when {
                 state.isLoading -> {
                     LoadingScreen(Modifier.padding(contentPadding))
